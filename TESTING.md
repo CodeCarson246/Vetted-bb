@@ -34,6 +34,8 @@ Localhost uses the live database, so anything you send while testing is real.
 - [ ] No professional's email address or phone number appears anywhere on a profile
 - [ ] `/badges` lists **five** marks, including Rising Talent
 - [ ] There is no **Admin** link anywhere
+- [ ] After you replace the SMTP password in Supabase: sign up with **email and password** using a spare address. The confirmation email arrives and the link signs you in
+- [ ] If sign-up emails ever fail again, the sign-up form says the account was not created and suggests Google, and you get a "sign-ups are failing" email (at most one an hour)
 
 ## 2. Client account
 

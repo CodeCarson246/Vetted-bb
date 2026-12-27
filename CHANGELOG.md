@@ -18,7 +18,8 @@ Everything that is not SHIPPED, newest first. Last checked against the live site
 
 ### Written, not live
 
-- **[WRITTEN]** Signup password minimum raised in the Supabase dashboard (8 characters, upper and lower case, digits and symbols). Set by Carson 2026-11-13; it is a setting, not code.
+- **[WRITTEN]** Sign-up email failures, 2026-12-10. Not deployed. Tested: the real sign-up route against a fake Supabase (4 checks), 220 unit tests, the build. Not tried on localhost (a test sign-up there creates a real account in the live database).
+  - Needs testing: TESTING.md section 1.
 
 ### Live but not verified
 
@@ -83,6 +84,9 @@ Everything that is not SHIPPED, newest first. Last checked against the live site
 
 ### Supabase / Vercel settings, not confirmed
 
+- **[WRITTEN]** Email sign-ups have been failing with "Error sending confirmation email" since at least August (last working email sign-up 27 Jul 2026; every account since came through Google). Supabase sends sign-up emails through Resend (Authentication → Emails → SMTP Settings). On 2026-12-10 Claude changed the SMTP username from "Resend" to `resend` (Resend's documented value) and saved; confirmed after a reload. The stored password was not the "Supabase smtp" key in Resend (that key showed no activity ever). Carson created a new Resend key and pasted it in as the SMTP password, and reported it fixed on 2026-12-27. Not checked by Claude.
+  - Needs testing: sign up with a spare email address and confirm the email arrives; in Resend, delete the unused "Supabase smtp" key and the old "Onboarding" key once the new one shows activity.
+- **[WRITTEN]** Signup password minimum raised in the Supabase dashboard (8 characters, upper and lower case, digits and symbols). Set by Carson 2026-11-13; it is a setting, not code.
 - **[BACKLOG]** Supabase Pro plan and backups (April checklist §2). No record either way. The free plan has no backups and pauses after 7 idle days.
 
 ### Broken
@@ -113,6 +117,13 @@ The full step-by-step list is in [TESTING.md](TESTING.md), grouped by account (v
 Reverse chronological. Backfilled from git on 2026-11-13: one line per meaningful change, not per commit.
 
 Entries from 2026-11-11 onward carry a status. Earlier entries are all live; anything among them with an open question is listed under Outstanding, and the rest were not individually re-verified for this backfill.
+
+### 2026-12-10
+
+- **[WRITTEN]** Sign-up: when Supabase cannot send the confirmation email, the person is told plainly that their account was not created and to try again later or sign up with Google (instead of Supabase's raw "Error sending confirmation email"), and the admins (ADMIN_EMAILS) get an email about it, at most once an hour. Other sign-up errors are unchanged. — `app/api/signup/route.js`
+  - Needs testing: TESTING.md section 1
+  - SQL to run: no
+- Supabase SMTP username changed from "Resend" to `resend` by Claude in the dashboard, and the SMTP password replaced with a new Resend key by Carson (settings, not code). Carson reports sign-ups fixed.
 
 ### 2026-11-15
 

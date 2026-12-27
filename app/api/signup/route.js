@@ -4,6 +4,37 @@ import { rateLimit, clientIp } from '@/lib/rateLimit'
 import { createNotification } from '@/lib/serverNotify'
 import { TERMS_VERSION } from '@/lib/terms'
 import { safeDisplayName } from '@/lib/displayName'
+import { sendEmail } from '@/lib/serverEmail'
+import { escapeHtml } from '@/lib/escapeHtml'
+
+// Supabase could not send the confirmation email (its email settings, or the
+// mail provider behind them). It then cancels the sign-up, so nothing was
+// created. Seen as "Error sending confirmation email".
+const EMAIL_FAILED = /error sending|confirmation email|smtp/i
+
+function adminEmails() {
+  return (process.env.ADMIN_EMAILS || '').split(',').map(s => s.trim()).filter(Boolean)
+}
+
+// Tell the admins, at most once an hour, so a broken email setup is found the
+// day it breaks, not months later.
+async function alertEmailFailure(detail) {
+  try {
+    if (!(await rateLimit('signup-email-alert:all', { limit: 1, windowMs: 60 * 60_000 }))) return
+    await sendEmail({
+      to: adminEmails(),
+      subject: 'Vetted.bb: sign-ups are failing (confirmation email not sent)',
+      html: `<div style="font-family:sans-serif;max-width:560px;line-height:1.5;color:#111827">
+        <p><strong>Someone just tried to sign up with an email address and could not:</strong> Supabase could not send the confirmation email, so the account was not created.</p>
+        <p>Supabase said: <code>${escapeHtml(detail)}</code></p>
+        <p>Check Supabase &rarr; Authentication &rarr; Emails &rarr; SMTP Settings (username <code>resend</code>, host <code>smtp.resend.com</code>, port 465, and a current Resend API key as the password). Google sign-up is not affected.</p>
+        <p style="color:#6b7280;font-size:12px">You get this at most once an hour while it keeps happening.</p>
+      </div>`,
+    })
+  } catch (err) {
+    console.error('[signup] could not send the admin alert:', err.message)
+  }
+}
 
 // All signups go through here so the password policy is enforced
 // server-side, not just in the form. The route validates against the same
@@ -74,6 +105,14 @@ export async function POST(request) {
     })
 
     if (error) {
+      if (EMAIL_FAILED.test(error.message || '')) {
+        console.error('[signup] confirmation email failed:', error.message)
+        await alertEmailFailure(error.message)
+        return Response.json({
+          error: 'We could not send your confirmation email, so your account was not created. Please try again in a few minutes, or sign up with Google instead.',
+          code: 'email_failed',
+        }, { status: 503 })
+      }
       return Response.json({ error: error.message }, { status: 400 })
     }
 
