@@ -18,11 +18,11 @@ Everything that is not SHIPPED, newest first. Last checked against the live site
 
 ### Written, not live
 
-- **[WRITTEN]** Sign-up email failures, 2026-12-10. Not deployed. Tested: the real sign-up route against a fake Supabase (4 checks), 220 unit tests, the build. Not tried on localhost (a test sign-up there creates a real account in the live database).
-  - Needs testing: TESTING.md section 1.
 
 ### Live but not verified
 
+- **[DEPLOYED]** Sign-up email failures (ebbb1de, 2026-12-27): plain message plus admin alert. Tested before the push: the real sign-up route against a fake Supabase (4 checks), 220 unit tests, the build. After the deploy the sign-up route answers on vetted.bb, and the dashboard and inbox load signed in with no console errors. The failure path itself was not triggered on live.
+  - Needs testing: TESTING.md section 1.
 - **[DEPLOYED]** Fixes from Carson's test run of 15 November (809ed3b). SQL Section 48 run by Claude in the Supabase SQL editor on 2026-11-15; both triggers confirmed present. Tested before the push: 220 unit tests, Section 48 in an in-memory database (7 checks), the notification route against a fake database (29 checks), the build. NOT seen working on the live site: Chrome was signed out of vetted.bb, so no screen was opened.
   - Needs testing: TESTING.md sections 2, 3, 5 and 6.
 - **[DEPLOYED]** Payment reminders switched to LIVE, 2026-11-15: `PAYMENT_REMINDERS_MODE=live` added in Vercel (Production, Config type) by Claude at Carson's request, applied by the next deploy. The dry-run log had no rows to check: the job ran at 9am and found nothing due (the three open invoices, all to the test client, are due 26 Nov, so the first reminder is 23 Nov). Claude ran the job's decision rules against the live invoices instead; all three say "not due yet".
@@ -120,7 +120,7 @@ Entries from 2026-11-11 onward carry a status. Earlier entries are all live; any
 
 ### 2026-12-10
 
-- **[WRITTEN]** Sign-up: when Supabase cannot send the confirmation email, the person is told plainly that their account was not created and to try again later or sign up with Google (instead of Supabase's raw "Error sending confirmation email"), and the admins (ADMIN_EMAILS) get an email about it, at most once an hour. Other sign-up errors are unchanged. — `app/api/signup/route.js`
+- **[DEPLOYED]** Sign-up: when Supabase cannot send the confirmation email, the person is told plainly that their account was not created and to try again later or sign up with Google (instead of Supabase's raw "Error sending confirmation email"), and the admins (ADMIN_EMAILS) get an email about it, at most once an hour. Other sign-up errors are unchanged. — `app/api/signup/route.js`
   - Needs testing: TESTING.md section 1
   - SQL to run: no
 - Supabase SMTP username changed from "Resend" to `resend` by Claude in the dashboard, and the SMTP password replaced with a new Resend key by Carson (settings, not code). Carson reports sign-ups fixed.
